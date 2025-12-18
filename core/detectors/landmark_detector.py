@@ -24,4 +24,5 @@ class LandmarkDetector:
             [p.x * w, p.y * h, p.z * w] for p in lm
         ], dtype=np.float32)
 
+
         return pts

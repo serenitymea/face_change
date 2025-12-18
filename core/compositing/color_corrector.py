@@ -38,8 +38,6 @@ class ImprovedColorCorrector:
 
         out_lab = tgt_lab.copy()
 
-        # L channel in OpenCV is 0..255 (but perceptually 0..100 mapped), A/B are 0..255 with 128 offset.
-        # For a/b we subtract 128 to center statistics around 0.
         channels = []
         for c in range(3):
             ch_s = src_lab[:, :, c].astype(np.float32)
@@ -52,13 +50,11 @@ class ImprovedColorCorrector:
             mean_s, std_s = self._local_mean_std(ch_s)
             mean_t, std_t = self._local_mean_std(ch_t)
 
-            # spatial transform per-pixel
             transformed = (ch_t - mean_t) * (std_s / (std_t + self.eps)) + mean_s
 
             if c in (1, 2):
                 transformed = transformed + 128.0
 
-            # blend only inside mask (smoothed)
             if m is not None:
                 mask3 = m if transformed.ndim == 2 else m
                 out_lab[:, :, c] = tgt_lab[:, :, c] * (1.0 - mask3) + transformed * mask3
@@ -68,7 +64,6 @@ class ImprovedColorCorrector:
         out_lab = np.clip(out_lab, 0, 255).astype(np.uint8)
         out_bgr = cv2.cvtColor(out_lab, cv2.COLOR_LAB2BGR)
 
-        # optional gentle luminance preservation: match global L mean if requested
         if preserve_luminance and mask is not None:
             m1 = (m > 0.1)
             if np.any(m1):
@@ -77,7 +72,6 @@ class ImprovedColorCorrector:
                 src_mean = orig_L_src[m1].mean()
                 out_mean = out_L[m1].mean()
                 delta = src_mean - out_mean
-                # apply small correction to L channel only inside mask
                 out_lab2 = cv2.cvtColor(out_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
                 out_lab2[:, :, 0] = np.clip(out_lab2[:, :, 0] + delta * (m), 0, 255)
                 out_bgr = cv2.cvtColor(out_lab2.astype(np.uint8), cv2.COLOR_LAB2BGR)

@@ -1,5 +1,4 @@
 import numpy as np
-
 class ExpressionEstimator:
     def estimate(self, landmarks):
         if landmarks is None or len(landmarks) < 301:
