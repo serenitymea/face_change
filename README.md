@@ -2,6 +2,9 @@
 
 A lightweight real-time face swap pipeline focused on stable masking, smooth temporal behavior, and natural-looking blending.
 
+![photo_2026-01-20_02-25-50](https://github.com/user-attachments/assets/84aa9f6a-e4e7-4c0b-871a-2bc4c3254469)
+![photo_2026-01-20_02-25-17](https://github.com/user-attachments/assets/c6b34190-dbd4-483c-906f-549d990d72e3)
+
 
 ## Overview
 
